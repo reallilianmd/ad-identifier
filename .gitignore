@@ -9,8 +9,8 @@ __pycache__/
 .env
 .env.*
 
-# Deployment files
-deploy.bad
+# Batch files
+*.bat
 
 # Debug files
 debug.txt
