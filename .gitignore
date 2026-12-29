@@ -1,5 +1,5 @@
 _pycache_
 .venv
 .env
-*.bad
-*.txt
+deploy.bad
+debug.txt
