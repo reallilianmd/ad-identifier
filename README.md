@@ -35,6 +35,14 @@ The application detects potential advertisements, identifies their associated br
 - Company information and source links.
 - Interactive image analysis interface.
 
+## Website Appearance
+
+<div align="center">
+  <img src="assets/a1.png" height="250">
+  <img src="assets/a2.png" height="250">
+  <img src="assets/a3.png" height="250">
+</div>
+
 ## Technologies
 
 | Technology | Purpose |
