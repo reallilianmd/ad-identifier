@@ -6,6 +6,19 @@ An AI-powered image analysis web application that detects advertisements, identi
 
 [ATLAS Ad Identifier](https://atlas-ad-identifier.onrender.com/)
 
+## Related Projects
+
+Original ATLAS repository:
+
+[Project-ATLAS](https://github.com/reallilianmd/project-ATLAS)
+
+## Version History
+
+v0.0.1  Initial prototype
+v0.0.2  Minor improvements
+v0.0.3  Bug fixes
+v0.1.0  First significant development milestone
+
 ## Overview
 
 ATLAS Ad Identifier allows users to upload an image and analyze its contents using artificial intelligence.
@@ -118,9 +131,3 @@ http://127.0.0.1:8000/
 ## Configuration
 
 API credentials are loaded through environment variables. The backend requires valid Gemini and Tavily API credentials for the corresponding functionality.
-
-## Related Projects
-
-Original ATLAS repository:
-
-[Project-ATLAS](https://github.com/reallilianmd/project-ATLAS)
