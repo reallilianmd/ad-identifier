@@ -83,8 +83,6 @@ GEMINI_API_KEY=your_gemini_api_key
 TAVILY_API_KEY=your_tavily_api_key
 ```
 
-Never publish API keys or commit your `.env` file.
-
 ### 5. Start the application
 
 On Windows, double-click:
