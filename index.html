@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Analyzer</title>
+    <title>Advertisement Identifier</title>
     <link rel="stylesheet" href="/static/mainStyle.css">
     <style>
         .ad-item {
@@ -146,7 +146,7 @@
 <body>
 
     <header class="site-header">
-        <div class="eyebrow">VISION ANALYSIS SYSTEM</div>
+        <div class="eyebrow">ADVERTISEMENTS SEEKING SYSTEM</div>
         <p class="subtitle">Identify. Analyze. Research.</p>
     </header>
 
@@ -451,6 +451,18 @@
 
         await base.decode();
 
+        // No advertisements detected
+        if (!boxes || boxes.length === 0) {
+
+            const message = document.createElement("div");
+
+            message.className = "no-ads-message";
+            message.textContent = "No advertisements were found in this image.";
+
+            output.replaceChildren(message);
+            return;
+        }
+
         const W = base.naturalWidth;
         const H = base.naturalHeight;
 
@@ -496,7 +508,6 @@
 
         output.replaceChildren(stage);
     }
-
     </script>
 
 </body>

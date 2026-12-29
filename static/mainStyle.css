@@ -553,3 +553,15 @@ body {
     font-weight: 600;
     line-height: 1.6;
 }
+
+.no-ads-message {
+    padding: 20px 30px;
+
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
