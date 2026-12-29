@@ -97,41 +97,38 @@ Ignore ordinary objects without advertising content.
 
 
 def analyze_with_fallback(image):
-
     errors = []
 
-    for model_name in MODELS:
-
+    for model in MODELS:
         try:
-            print(f"Trying model: {model_name}")
-
             response = client.models.generate_content(
-                model=model_name,
-                contents=[PROMPT, image],
+                model=model,
+                contents=[image, PROMPT],
                 config={
                     "response_mime_type": "application/json",
-                    "response_schema": AdAnalysisReport,
-                },
+                    "response_schema": AdAnalysisReport
+                }
             )
 
-            print(f"Success: {model_name}")
+            return response.parsed
 
-            return AdAnalysisReport.model_validate_json(
-                response.text
-            )
+        except ServerError as error:
+            errors.append(f"{model}: {error}")
 
-        except Exception as e:
+            if "503" not in str(error):
+                continue
 
-            error = f"{model_name}: {type(e).__name__}: {str(e)}"
-
-            print(error)
-            errors.append(error)
+        except Exception as error:
+            errors.append(f"{model}: {error}")
 
     raise HTTPException(
         status_code=503,
-        detail=errors
+        detail={
+            "code": "AI_MODELS_UNAVAILABLE",
+            "message": "All available AI models are currently unavailable.",
+            "errors": errors
+        }
     )
-
 
 
 # --------------------------------------------------
@@ -258,19 +255,22 @@ def index():
 
 @app.post("/detect")
 async def detect(request: Request):
-
     data = await request.body()
 
     if not data:
-        raise HTTPException(
-            status_code=400,
-            detail="No image uploaded."
-        )
+        raise HTTPException(status_code=400, detail="No image uploaded.")
 
-    return await run_in_threadpool(
-        analyze,
-        data
-    )
+    try:
+        return await run_in_threadpool(analyze, data)
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
 
 @app.post("/research")
 async def research(request: Request):

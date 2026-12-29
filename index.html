@@ -6,16 +6,6 @@
     <title>Image Analyzer</title>
     <link rel="stylesheet" href="/static/mainStyle.css">
     <style>
-        #stage {
-            position: relative;
-            width: 50vw;
-        }
-
-        #stage > img {
-            display: block;
-            width: 100%;
-        }
-
         .ad-item {
             position: absolute;
             cursor: pointer;
@@ -117,10 +107,6 @@
         }
 
         @media (max-width: 800px) {
-            #stage {
-                width: 95vw;
-            }
-
             #detailOverlay {
                 flex-direction: column;
                 overflow-y: auto;
@@ -156,7 +142,13 @@
         }
     </style>
 </head>
+
 <body>
+
+    <header class="site-header">
+        <div class="eyebrow">VISION ANALYSIS SYSTEM</div>
+        <p class="subtitle">Identify. Analyze. Research.</p>
+    </header>
 
     <form id="form">
         <input type="file" id="imageInput" accept="image/*" required>
@@ -183,6 +175,12 @@
             <h2>Loading information...</h2>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <span>© 2026 <a href="https://github.com/reallilianmd" target="_blank" rel="noopener noreferrer">reallilianmd</a></span>
+        <span><a href="https://github.com/reallilianmd/project-ATLAS" target="_blank" rel="noopener noreferrer">Project ATLAS</a></span>
+        <a href="https://github.com/reallilianmd/ad-identifier" target="_blank" rel="noopener noreferrer">GitHub project</a>
+    </footer>
 
     <script>
 
@@ -217,6 +215,7 @@
 
         button.disabled = true;
         cancelAnalysis.hidden = false;
+        output.classList.remove("error-message");
         output.textContent = "Analyzing image...";
 
         try {
@@ -228,7 +227,20 @@
             });
 
             if (!response.ok) {
-                throw new Error(await response.text());
+                const errorData = await response.json();
+
+                if (
+                    response.status === 503 &&
+                    errorData.detail?.code === "AI_MODELS_UNAVAILABLE"
+                ) {
+                    throw new Error(
+                        "AI services are currently overloaded. Your analysis has been stopped. Please try again later."
+                    );
+                }
+
+                throw new Error(
+                    errorData.detail?.message || "Image analysis failed."
+                );
             }
 
             const result = await response.json();
@@ -374,13 +386,13 @@
             }
 
         } catch (error) {
-
-            companyInfo.replaceChildren(heading);
-
-            const message = document.createElement("p");
-            message.textContent = error.message;
-
-            companyInfo.append(message);
+            if (error.name === "AbortError") {
+                output.textContent = "Analysis cancelled.";
+            } else {
+                output.textContent = error.message;
+                output.classList.add("error-message");
+                console.error(error);
+            }
         }
     }
 

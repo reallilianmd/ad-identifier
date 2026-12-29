@@ -25,16 +25,18 @@
     text-align: center;
 }
 
-html,
-body {
+html {
     max-width: 100%;
     overflow-x: hidden;
 }
 
 body {
     margin: 0;
-    min-height: 100vh;
-    padding: 45px 6%;
+    padding: 0;
+    min-height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
 
     background:
         radial-gradient(ellipse at 50% 0%, #15251f 0%, transparent 45%),
@@ -45,14 +47,17 @@ body {
 }
 
 /* =========================================
-   HEADER / UPLOAD AREA
+   HEADER
 ========================================= */
 
-body::before {
-    content: "VISION ANALYSIS SYSTEM";
-    display: block;
-    margin-bottom: 12px;
+.site-header {
+    padding: 45px 6% 0;
+    margin-bottom: 35px;
+    text-align: center;
+}
 
+.site-header .eyebrow {
+    margin-bottom: 12px;
     color: var(--accent);
     font-family: 'Space Grotesk', sans-serif;
     font-size: 12px;
@@ -60,16 +65,10 @@ body::before {
     letter-spacing: 3px;
 }
 
-body::after {
-    content: "Identify. Analyze. Research.";
-    display: block;
-    width: 100%;
-    margin-top: -8px;
-    margin-bottom: 35px;
-
+.site-header .subtitle {
+    margin: 0;
     color: var(--muted);
     font-size: 14px;
-    text-align: center;
 }
 
 /* =========================================
@@ -221,18 +220,15 @@ body::after {
 
 #stage {
     position: relative;
-    width: fit-content;
+    width: 50vw;
     max-width: 100%;
     margin: auto;
 }
 
 #stage > img {
     display: block;
-    width: auto;
-    max-width: 100%;
-    max-height: 80vh;
+    width: 100%;
     height: auto;
-    margin: auto;
     border-radius: 8px;
 }
 
@@ -432,6 +428,41 @@ body::after {
 }
 
 /* =========================================
+   FOOTER
+========================================= */
+
+.site-footer {
+    margin-top: auto;
+    width: 100%;
+    padding: 18px 6%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.site-footer > * {
+    flex: 0 1 auto;
+    white-space: nowrap;
+}
+
+.site-footer a {
+    color: var(--text);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.site-footer a:hover {
+    color: var(--accent);
+}
+
+/* =========================================
    ANIMATIONS
 ========================================= */
 
@@ -450,12 +481,13 @@ body::after {
 ========================================= */
 
 @media (max-width: 800px) {
-    body {
-        padding: 25px 4%;
+    .site-header {
+        padding: 25px 4% 0;
+        margin-bottom: 24px;
     }
 
     #form {
-        width: 100%;
+        width: calc(100% - 8%);
         flex-direction: column;
         align-items: stretch;
     }
@@ -466,6 +498,10 @@ body::after {
 
     #output:not(:empty) {
         padding: 8px;
+    }
+
+    #stage {
+        width: 95vw;
     }
 
     #stage > img {
@@ -496,4 +532,24 @@ body::after {
         top: 18px;
         left: 18px;
     }
+
+    .site-footer {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+    }
+}
+
+.error-message {
+    padding: 18px;
+    margin: 20px auto;
+
+    background: rgba(220, 38, 38, 0.12);
+    border: 1px solid #dc2626;
+    border-radius: 10px;
+
+    color: #ff7777;
+    font-weight: 600;
+    line-height: 1.6;
 }
