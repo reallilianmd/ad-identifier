@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 /* =========================================
@@ -14,9 +13,14 @@
     --muted: #89949e;
     --accent: #36e58c;
     --accent-dark: #1ab76b;
+    --danger: #dc2626;
+    --danger-hover: #991b1b;
+    --danger-border: #ef4444;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     text-align: center;
 }
@@ -89,6 +93,11 @@ body::after {
     backdrop-filter: blur(12px);
 }
 
+#form,
+#form * {
+    text-align: left;
+}
+
 #imageInput {
     flex: 1;
     min-width: 0;
@@ -109,28 +118,36 @@ body::after {
     border-radius: 7px;
 
     cursor: pointer;
-    transition: .2s;
+    transition: border-color .2s ease;
 }
 
 #imageInput::file-selector-button:hover {
     border-color: var(--accent);
 }
 
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
 #form button {
     padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
 
     background: var(--accent);
     color: #07130c;
 
-    border: none;
-    border-radius: 8px;
-
     font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
     font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
 
     cursor: pointer;
-    transition: .2s;
-    white-space: nowrap;
+    transition: background .2s ease, transform .2s ease, opacity .2s ease;
 }
 
 #form button:hover {
@@ -142,6 +159,40 @@ body::after {
     opacity: .5;
     cursor: not-allowed;
     transform: none;
+}
+
+#form .form-actions button {
+    padding: 12px 24px;
+    border-radius: 9px;
+}
+
+#form .form-actions #analyzeButton:hover {
+    transform: translateY(-2px);
+}
+
+#form .form-actions #cancelAnalysis {
+    background: var(--danger);
+    color: #ffffff;
+    border: 1px solid var(--danger-border);
+}
+
+#form .form-actions #cancelAnalysis:hover {
+    background: var(--danger-hover);
+}
+
+#cancelAnalysis[hidden] {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .form-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .form-actions button {
+        width: 100%;
+    }
 }
 
 /* =========================================
@@ -159,9 +210,6 @@ body::after {
 }
 
 #output:not(:empty) {
-    width: fit-content;
-    max-width: 100%;
-    margin: 30px auto;
     padding: 12px;
 
     background: rgba(17, 21, 26, .8);
@@ -173,22 +221,17 @@ body::after {
 
 #stage {
     position: relative;
-
     width: fit-content;
     max-width: 100%;
-
     margin: auto;
 }
 
 #stage > img {
     display: block;
-
     width: auto;
     max-width: 100%;
     max-height: 80vh;
-
     height: auto;
-
     margin: auto;
     border-radius: 8px;
 }
@@ -200,7 +243,7 @@ body::after {
 .ad-item {
     position: absolute;
     cursor: pointer;
-    transition: filter .2s;
+    transition: filter .2s ease;
 }
 
 .ad {
@@ -211,7 +254,7 @@ body::after {
     border: 1px solid rgba(54, 229, 140, .8);
     background: transparent;
 
-    transition: transform .2s, filter .2s;
+    transition: transform .2s ease, filter .2s ease;
 }
 
 .ad-item:hover {
@@ -250,17 +293,14 @@ body::after {
 
 #detailOverlay > canvas {
     display: block;
-
     width: auto;
     max-width: 48%;
     max-height: 75vh;
-
     height: auto;
     object-fit: contain;
 
     border: 1px solid var(--accent);
     border-radius: 10px;
-
     box-shadow: 0 0 35px rgba(54, 229, 140, .12);
 }
 
@@ -285,7 +325,7 @@ body::after {
     border-radius: 50%;
 
     background: rgba(20, 20, 20, 0.65);
-    color: white;
+    color: #ffffff;
 
     font-size: 28px;
     cursor: pointer;
@@ -320,7 +360,6 @@ body::after {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-
     box-shadow: 0 20px 70px rgba(0, 0, 0, .35);
 
     scrollbar-width: thin;
@@ -329,7 +368,6 @@ body::after {
 
 #companyInfo h2 {
     margin: 0 0 22px;
-
     color: var(--text);
     font-family: 'Space Grotesk', sans-serif;
     font-size: 25px;
@@ -338,7 +376,6 @@ body::after {
 
 #companyInfo h3 {
     margin-top: 24px;
-
     color: var(--accent);
     font-size: 13px;
     text-transform: uppercase;
@@ -353,10 +390,8 @@ body::after {
 
 #companyInfo img {
     display: block;
-
     max-width: 100%;
     max-height: 170px;
-
     margin: 15px auto;
     border-radius: 8px;
 }
@@ -384,7 +419,6 @@ body::after {
 .research-result a {
     display: inline-block;
     margin-bottom: 7px;
-
     color: #e4f7ed;
     font-weight: 600;
     line-height: 1.5;
@@ -392,7 +426,6 @@ body::after {
 
 .research-result p {
     margin: 0;
-
     color: var(--muted);
     font-size: 13px;
     line-height: 1.7;
@@ -432,18 +465,10 @@ body::after {
     }
 
     #output:not(:empty) {
-        width: fit-content;
-        max-width: 100%;
         padding: 8px;
     }
 
-    #stage {
-        width: fit-content;
-        max-width: 100%;
-    }
-
     #stage > img {
-        max-width: 100%;
         max-height: 65vh;
     }
 
@@ -471,15 +496,4 @@ body::after {
         top: 18px;
         left: 18px;
     }
-}
-
-
-/* Restore left-aligned form text */
-#form,
-#form * {
-    text-align: left;
-}
-
-#form button {
-    text-align: center;
 }

@@ -160,7 +160,16 @@
 
     <form id="form">
         <input type="file" id="imageInput" accept="image/*" required>
-        <button>Analyze image</button>
+
+        <div class="form-actions">
+            <button type="submit" id="analyzeButton">
+                Analyze Image
+            </button>
+
+            <button type="button" id="cancelAnalysis" hidden>
+                Cancel Analysis
+            </button>
+        </div>
     </form>
 
     <div id="output"></div>
@@ -176,218 +185,307 @@
     </div>
 
     <script>
-        const form = document.getElementById("form");
-        const input = document.getElementById("imageInput");
-        const output = document.getElementById("output");
 
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const button = form.querySelector("button");
-            button.disabled = true;
-            output.textContent = "Analyzing...";
+    const form = document.getElementById("form");
+    const input = document.getElementById("imageInput");
+    const output = document.getElementById("output");
 
-            try {
-                const response = await fetch("/detect", { method: "POST", body: input.files[0] });
-                if (!response.ok) throw new Error(await response.text());
-                await render(await response.json());
-            } catch (error) {
-                output.textContent = error.message;
-            } finally {
-                button.disabled = false;
+    const cancelAnalysis = document.getElementById("cancelAnalysis");
+
+    const detailOverlay = document.getElementById("detailOverlay");
+    const selectedImage = document.getElementById("selectedImage");
+    const companyInfo = document.getElementById("companyInfo");
+    const closeDetail = document.getElementById("closeDetail");
+
+    let analysisController = null;
+
+
+    // --------------------------------------------------
+    // IMAGE ANALYSIS
+    // --------------------------------------------------
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const button = document.getElementById("analyzeButton");
+        const file = input.files[0];
+
+        if (!file) return;
+
+        // Create cancellation controller
+        analysisController = new AbortController();
+
+        button.disabled = true;
+        cancelAnalysis.hidden = false;
+        output.textContent = "Analyzing image...";
+
+        try {
+
+            const response = await fetch("/detect", {
+                method: "POST",
+                body: file,
+                signal: analysisController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
             }
-        });
 
-        const detailOverlay = document.getElementById("detailOverlay");
-        const selectedImage = document.getElementById("selectedImage");
-        const companyInfo = document.getElementById("companyInfo");
-        const closeDetail = document.getElementById("closeDetail");
+            const result = await response.json();
+
+            // Display results
+            await render(result);
+
+        } catch (error) {
+
+            if (error.name === "AbortError") {
+                output.textContent = "Analysis cancelled.";
+                console.log("Analysis cancelled.");
+            } else {
+                output.textContent = error.message;
+                console.error(error);
+            }
+
+        } finally {
+
+            analysisController = null;
+            cancelAnalysis.hidden = true;
+            button.disabled = false;
+
+        }
+    });
 
 
-        async function openDetails(base, ad) {
+    // --------------------------------------------------
+    // CANCEL ANALYSIS
+    // --------------------------------------------------
 
-            const { x, y, w, h, title } = ad;
+    cancelAnalysis.addEventListener("click", () => {
 
-            // Display selected advertisement at full size
-            selectedImage.width = w;
-            selectedImage.height = h;
+        if (analysisController) {
+            analysisController.abort();
+        }
 
-            selectedImage.getContext("2d").drawImage(
+    });
+
+
+    // --------------------------------------------------
+    // OPEN ADVERTISEMENT DETAILS
+    // --------------------------------------------------
+
+    async function openDetails(base, ad) {
+
+        const { x, y, w, h, title } = ad;
+
+        selectedImage.width = w;
+        selectedImage.height = h;
+
+        selectedImage.getContext("2d").drawImage(
+            base,
+            x, y, w, h,
+            0, 0, w, h
+        );
+
+        detailOverlay.classList.add("active");
+
+        companyInfo.innerHTML = `
+            <h2>${escapeHTML(title)}</h2>
+            <p>Searching Company...</p>
+        `;
+
+        await searchCompany(title);
+    }
+
+
+    // --------------------------------------------------
+    // COMPANY RESEARCH
+    // --------------------------------------------------
+
+    async function searchCompany(query) {
+
+        companyInfo.replaceChildren();
+
+        const heading = document.createElement("h2");
+        heading.textContent = query;
+
+        const loading = document.createElement("p");
+        loading.textContent = "Searching the web...";
+
+        companyInfo.append(heading, loading);
+
+        try {
+
+            const response = await fetch("/research", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ query })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Search failed.");
+            }
+
+            companyInfo.replaceChildren(heading);
+
+            // AI-generated summary
+            if (data.answer) {
+
+                const answerTitle = document.createElement("h3");
+                answerTitle.textContent = "Overview";
+
+                const answer = document.createElement("p");
+                answer.textContent = data.answer;
+
+                companyInfo.append(answerTitle, answer);
+            }
+
+            // Search results
+            const resultsTitle = document.createElement("h3");
+            resultsTitle.textContent = "Sources";
+
+            companyInfo.append(resultsTitle);
+
+            for (const item of data.results) {
+
+                const article = document.createElement("div");
+                article.className = "research-result";
+
+                const link = document.createElement("a");
+                link.textContent = item.title || "Untitled source";
+                link.href = item.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                const description = document.createElement("p");
+                description.textContent = item.content || "";
+
+                article.append(link, description);
+                companyInfo.append(article);
+            }
+
+            if (!data.results.length) {
+                const empty = document.createElement("p");
+                empty.textContent = "No search results found.";
+                companyInfo.append(empty);
+            }
+
+        } catch (error) {
+
+            companyInfo.replaceChildren(heading);
+
+            const message = document.createElement("p");
+            message.textContent = error.message;
+
+            companyInfo.append(message);
+        }
+    }
+
+
+    // --------------------------------------------------
+    // HTML ESCAPING
+    // --------------------------------------------------
+
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    }
+
+
+    // --------------------------------------------------
+    // CLOSE DETAILS
+    // --------------------------------------------------
+
+    function closeDetails() {
+        detailOverlay.classList.remove("active");
+    }
+
+    closeDetail.addEventListener("click", closeDetails);
+
+    detailOverlay.addEventListener("click", (event) => {
+        if (event.target === detailOverlay) {
+            closeDetails();
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            detailOverlay.classList.contains("active")
+        ) {
+            closeDetails();
+        }
+    });
+
+
+    // --------------------------------------------------
+    // RENDER IMAGE AND DETECTION BOXES
+    // --------------------------------------------------
+
+    async function render({ image, boxes }) {
+
+        const base = new Image();
+        base.src = image;
+
+        await base.decode();
+
+        const W = base.naturalWidth;
+        const H = base.naturalHeight;
+
+        const stage = document.createElement("div");
+        stage.id = "stage";
+
+        stage.append(base);
+
+        boxes.sort((a, b) => b.w * b.h - a.w * a.h);
+
+        for (const { x, y, w, h, title } of boxes) {
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "ad-item";
+
+            Object.assign(wrapper.style, {
+                left: (x / W * 100) + "%",
+                top: (y / H * 100) + "%",
+                width: (w / W * 100) + "%",
+                height: (h / H * 100) + "%"
+            });
+
+            const tile = document.createElement("canvas");
+
+            tile.className = "ad";
+            tile.width = w;
+            tile.height = h;
+
+            tile.getContext("2d").drawImage(
                 base,
                 x, y, w, h,
                 0, 0, w, h
             );
 
-            // Open the detail panel
-            detailOverlay.classList.add("active");
+            wrapper.append(tile);
 
-            companyInfo.innerHTML = `
-                <h2>${escapeHTML(title)}</h2>
-                <p>Searching Company...</p>
-            `;
+            wrapper.addEventListener("click", () => {
+                openDetails(base, { x, y, w, h, title });
+            });
 
-            await searchCompany(title);
+            stage.append(wrapper);
         }
 
+        output.replaceChildren(stage);
+    }
 
-        async function searchCompany(query) {
-
-            companyInfo.replaceChildren();
-
-            const heading = document.createElement("h2");
-            heading.textContent = query;
-
-            const loading = document.createElement("p");
-            loading.textContent = "Searching the web...";
-
-            companyInfo.append(heading, loading);
-
-            try {
-                const response = await fetch("/research", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ query })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.detail || "Search failed.");
-                }
-
-                companyInfo.replaceChildren(heading);
-
-                // AI-generated search summary
-                if (data.answer) {
-                    const answerTitle = document.createElement("h3");
-                    answerTitle.textContent = "Overview";
-
-                    const answer = document.createElement("p");
-                    answer.textContent = data.answer;
-
-                    companyInfo.append(answerTitle, answer);
-                }
-
-                // Individual search results
-                const resultsTitle = document.createElement("h3");
-                resultsTitle.textContent = "Sources";
-
-                companyInfo.append(resultsTitle);
-
-                for (const item of data.results) {
-
-                    const article = document.createElement("div");
-                    article.className = "research-result";
-
-                    const link = document.createElement("a");
-                    link.textContent = item.title || "Untitled source";
-                    link.href = item.url;
-                    link.target = "_blank";
-                    link.rel = "noopener noreferrer";
-
-                    const description = document.createElement("p");
-                    description.textContent = item.content || "";
-
-                    article.append(link, description);
-                    companyInfo.append(article);
-                }
-
-                if (!data.results.length) {
-                    const empty = document.createElement("p");
-                    empty.textContent = "No search results found.";
-                    companyInfo.append(empty);
-                }
-
-            } catch (error) {
-                companyInfo.replaceChildren(heading);
-
-                const message = document.createElement("p");
-                message.textContent = error.message;
-
-                companyInfo.append(message);
-            }
-        }
-        function escapeHTML(value) {
-            return String(value).replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[char]);
-        }
-
-
-        // Close the selected advertisement
-        function closeDetails() {
-            detailOverlay.classList.remove("active");
-        }
-
-        // Close using the X button
-        closeDetail.addEventListener("click", closeDetails);
-
-        // Close by clicking the dark background
-        detailOverlay.addEventListener("click", (event) => {
-            if (event.target === detailOverlay) {
-                closeDetails();
-            }
-        });
-
-        // Close using Escape
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && detailOverlay.classList.contains("active")) {
-                closeDetails();
-            }
-        });
-
-        async function render({ image, boxes }) {
-            const base = new Image();
-            base.src = image;
-            await base.decode();
-
-            const W = base.naturalWidth;
-            const H = base.naturalHeight;
-
-            const stage = document.createElement("div");
-            stage.id = "stage";
-            stage.append(base);
-
-            boxes.sort((a, b) => b.w * b.h - a.w * a.h);
-
-            for (const { x, y, w, h, title } of boxes) {
-                const wrapper = document.createElement("div");
-                wrapper.className = "ad-item";
-
-                Object.assign(wrapper.style, {
-                    left: (x / W * 100) + "%",
-                    top: (y / H * 100) + "%",
-                    width: (w / W * 100) + "%",
-                    height: (h / H * 100) + "%"
-                });
-
-                const tile = document.createElement("canvas");
-                tile.className = "ad";
-                tile.width = w;
-                tile.height = h;
-
-                tile.getContext("2d").drawImage(
-                    base, x, y, w, h, 0, 0, w, h
-                );
-
-                wrapper.append(tile);
-
-                // Nothing opens until the detection is clicked
-                wrapper.addEventListener("click", () => {
-                    openDetails(base, { x, y, w, h, title });
-                });
-
-                stage.append(wrapper);
-            }
-
-            output.replaceChildren(stage);
-        }
-       </script>
+    </script>
 
 </body>
 </html>
