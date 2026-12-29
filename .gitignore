@@ -1,5 +1,16 @@
-_pycache_
-.venv
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Environment variables
 .env
+.env.*
+
+# Deployment files
 deploy.bad
+
+# Debug files
 debug.txt
