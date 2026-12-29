@@ -35,7 +35,7 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 # DEBUG
-# client = genai.Client()
+client = genai.Client()
 
 
 MODELS = [
@@ -63,74 +63,6 @@ class AdAnalysisReport(BaseModel):
 
 #DEBUG
 
-DEBUG_REPORT = AdAnalysisReport(
-    advertisements=[
-        DetectedAd(
-            brand_or_title="Welcome to Times Square - Suarez Family",
-            box_2d=[354, 32, 566, 208]
-        ),
-        DetectedAd(
-            brand_or_title="TravelOK vertical billboard",
-            box_2d=[96, 202, 476, 297]
-        ),
-        DetectedAd(
-            brand_or_title="Oklahoma! Broadway musical",
-            box_2d=[473, 207, 629, 271]
-        ),
-        DetectedAd(
-            brand_or_title="H&M",
-            box_2d=[173, 395, 208, 430]
-        ),
-        DetectedAd(
-            brand_or_title="A Beautiful Noise",
-            box_2d=[550, 289, 660, 364]
-        ),
-        DetectedAd(
-            brand_or_title="Central digital advertisement 1",
-            box_2d=[429, 377, 502, 411]
-        ),
-        DetectedAd(
-            brand_or_title="Central digital advertisement 2",
-            box_2d=[504, 398, 566, 435]
-        ),
-        DetectedAd(
-            brand_or_title="Central digital advertisement 3",
-            box_2d=[534, 434, 595, 475]
-        ),
-        DetectedAd(
-            brand_or_title="Broadway's Biggest Party",
-            box_2d=[60, 760, 395, 935]
-        ),
-        DetectedAd(
-            brand_or_title="Yng Lvcas & Peso Pluma",
-            box_2d=[374, 611, 544, 767]
-        ),
-        DetectedAd(
-            brand_or_title="Aladdin Broadway Musical",
-            box_2d=[397, 702, 707, 929]
-        ),
-        DetectedAd(
-            brand_or_title="Upper-right purple billboard",
-            box_2d=[24, 945, 209, 1000]
-        ),
-        DetectedAd(
-            brand_or_title="Right-side Broadway advertisement",
-            box_2d=[212, 950, 469, 1000]
-        ),
-        DetectedAd(
-            brand_or_title="The Home Run",
-            box_2d=[473, 916, 759, 1000]
-        ),
-        DetectedAd(
-            brand_or_title="Broadway left-edge sign",
-            box_2d=[597, 0, 661, 63]
-        ),
-        DetectedAd(
-            brand_or_title="Pele Soccer",
-            box_2d=[669, 46, 734, 109]
-        ),
-    ]
-)
 # --------------------------------------------------
 # GEMINI PROMPT
 # --------------------------------------------------
@@ -208,8 +140,8 @@ def analyze_with_fallback(image):
 
 def detect_ads(image):
     # DEBUG
-    report = DEBUG_REPORT
-    # report = analyze_with_fallback(image)
+    # report = DEBUG_REPORT
+    report = analyze_with_fallback(image)
 
     boxes = []
 
