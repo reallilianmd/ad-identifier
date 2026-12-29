@@ -1,5 +1,5 @@
 _pycache_
 .venv
 .env
-.txt
-.bat
+*.bad
+*.txt
