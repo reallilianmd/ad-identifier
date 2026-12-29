@@ -50,25 +50,28 @@ body {
    HEADER
 ========================================= */
 
+/* DESKTOP HEADER */
+
 .site-header {
-    padding: 45px 6% 0;
-    margin-bottom: 35px;
+    padding: 65px 6% 0;
+    margin-bottom: 45px;
     text-align: center;
 }
 
 .site-header .eyebrow {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     color: var(--accent);
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 12px;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 3px;
+    letter-spacing: 3.5px;
 }
 
 .site-header .subtitle {
     margin: 0;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 19px;
+    font-weight: 600;
 }
 
 /* =========================================
@@ -482,8 +485,20 @@ body {
 
 @media (max-width: 800px) {
     .site-header {
-        padding: 25px 4% 0;
-        margin-bottom: 24px;
+        padding: 45px 5% 0;
+        margin-bottom: 35px;
+    }
+
+    .site-header .eyebrow {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-bottom: 16px;
+    }
+
+    .site-header .subtitle {
+        font-size: 19px;
+        font-weight: 600;
     }
 
     #form {
